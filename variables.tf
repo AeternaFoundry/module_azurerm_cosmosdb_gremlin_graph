@@ -81,6 +81,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_gremlin_graphs : (
+        length(v.name) >= 1 && length(v.name) <= 255
+      )
+    ])
+    error_message = "must be between 1 and 255 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_gremlin_graphs : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -105,6 +113,54 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_gremlin_graphs : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_gremlin_graphs : (
+        can(regex("^[-a-z0-9]{3,50}$", v.account_name))
+      )
+    ])
+    error_message = "[from validate.CosmosAccountName: must match ^[-a-z0-9]{3,50}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_gremlin_graphs : (
+        length(v.database_name) >= 1 && length(v.database_name) <= 255
+      )
+    ])
+    error_message = "must be between 1 and 255 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_gremlin_graphs : (
+        v.analytical_storage_ttl == null || ((v.analytical_storage_ttl >= -1 && v.analytical_storage_ttl <= 2147483647))
+      )
+    ])
+    error_message = "all of: must be between -1 and 2147483647 (1 further check(s) enforced by the provider, not mirrored here)"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_gremlin_graphs : (
+        v.throughput == null || ((v.throughput >= 400) && ((v.throughput % 100) == 0))
+      )
+    ])
+    error_message = "all of: must be at least 400; must be divisible by 100"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_gremlin_graphs : (
+        v.autoscale_settings == null || (v.autoscale_settings.max_throughput == null || ((v.autoscale_settings.max_throughput >= 1000) && ((v.autoscale_settings.max_throughput % 1000) == 0)))
+      )
+    ])
+    error_message = "all of: must be at least 1000; must be divisible by 1000"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_gremlin_graphs : (
         length(v.partition_key_path) > 0
       )
     ])
@@ -117,6 +173,14 @@ EOT
       )
     ])
     error_message = "must be between 1 and 2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_gremlin_graphs : (
+        v.index_policy == null || (contains(["consistent", "lazy", "none"], v.index_policy.indexing_mode))
+      )
+    ])
+    error_message = "must be one of: consistent, lazy, none"
   }
   validation {
     condition = alltrue([
@@ -145,10 +209,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.cosmosdb_gremlin_graphs : (
+        v.index_policy == null || (v.index_policy.composite_index == null || alltrue([for item in v.index_policy.composite_index : (alltrue([for item in item.index : (contains([for v in ["ascending", "descending"] : lower(v)], lower(item.order)))]))]))
+      )
+    ])
+    error_message = "must be one of: ascending, descending"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_gremlin_graphs : (
         v.index_policy == null || (v.index_policy.spatial_index == null || alltrue([for item in v.index_policy.spatial_index : (length(item.path) > 0)]))
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.cosmosdb_gremlin_graphs : (
+        v.conflict_resolution_policy == null || (contains(["Custom", "LastWriterWins"], v.conflict_resolution_policy.mode))
+      )
+    ])
+    error_message = "must be one of: Custom, LastWriterWins"
   }
   validation {
     condition = alltrue([
@@ -174,6 +254,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 10 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
