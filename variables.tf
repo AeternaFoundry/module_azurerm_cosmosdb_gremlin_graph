@@ -29,6 +29,11 @@ Optional:
         - indexing_mode (required)
         - spatial_index (optional, block):
             - path (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - unique_key (block):
         - paths (required)
 EOT
@@ -65,6 +70,12 @@ EOT
       spatial_index = optional(list(object({
         path = string
       })))
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
     unique_key = optional(list(object({
       paths = set(string)
