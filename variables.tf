@@ -191,7 +191,7 @@ EOT
         v.index_policy == null || (contains(["consistent", "lazy", "none"], v.index_policy.indexing_mode))
       )
     ])
-    error_message = "must be one of: consistent, lazy, none"
+    error_message = "must be one of: \"consistent\", \"lazy\", \"none\""
   }
   validation {
     condition = alltrue([
@@ -223,7 +223,7 @@ EOT
         v.index_policy == null || (v.index_policy.composite_index == null || alltrue([for item in v.index_policy.composite_index : (alltrue([for item in item.index : (contains([for v in ["ascending", "descending"] : lower(v)], lower(item.order)))]))]))
       )
     ])
-    error_message = "must be one of: ascending, descending"
+    error_message = "must be one of: \"ascending\", \"descending\""
   }
   validation {
     condition = alltrue([
@@ -239,7 +239,7 @@ EOT
         v.conflict_resolution_policy == null || (contains(["Custom", "LastWriterWins"], v.conflict_resolution_policy.mode))
       )
     ])
-    error_message = "must be one of: Custom, LastWriterWins"
+    error_message = "must be one of: \"Custom\", \"LastWriterWins\""
   }
   validation {
     condition = alltrue([
